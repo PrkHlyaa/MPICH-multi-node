@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <mpi.h>   /* Header utama MPI */
 
 int main(int argc, char *argv[]) {
@@ -6,6 +7,7 @@ int main(int argc, char *argv[]) {
     int rank;                   /* ID proses saat ini (0..size-1) */
     int size;                   /* Total jumlah proses */
     long long N;                /* Batas akhir penjumlahan */
+    int expected_size;          /* Jumlah pemroses yang diminta dari CLI */
     long long local_sum = 0;    /* Akumulator lokal tiap proses */
     long long global_sum = 0;   /* Hasil akhir (rank 0) */
 
@@ -20,11 +22,30 @@ int main(int argc, char *argv[]) {
 
     printf("Rank = %d | Size = %d\n", rank, size);
 
-    /* LANGKAH 3: Tentukan nilai N */
+    /* LANGKAH 3: Tentukan nilai N dan jumlah pemroses dari CLI */
     if (argc > 1) {
-    N = atoll(argv[1]);
+        N = atoll(argv[1]);
     } else {
         N = 1000000;
+    }
+
+    if (argc > 2) {
+        expected_size = atoi(argv[2]);
+    } else {
+        expected_size = size;
+    }
+
+    if (expected_size != size) {
+        if (rank == 0) {
+            fprintf(
+                stderr,
+                "Error: jumlah pemroses CLI (%d) tidak sama dengan MPI size (%d)\n",
+                expected_size,
+                size
+            );
+        }
+        MPI_Finalize();
+        return 1;
     }
 
     /* LANGKAH 4: Sinkronisasi awal */
@@ -92,6 +113,8 @@ int main(int argc, char *argv[]) {
         long long expected = N * (N + 1) / 2;
 
         printf("\n=== HASIL AKHIR ===\n");
+        printf("Jumlah pemroses CLI  : %d\n", expected_size);
+        printf("Jumlah pemroses MPI  : %d\n", size);
         printf("Hasil MPI Reduce      : %lld\n", global_sum);
         printf("Verifikasi N(N+1)/2   : %lld\n", expected);
         printf(

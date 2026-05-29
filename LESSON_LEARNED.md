@@ -8,6 +8,8 @@ Poin-poin penting:
 - MPICH (hydra) memerlukan mekanisme remote launch (biasanya ssh). Oleh karena itu container-node harus menjalankan `sshd` dan menerima koneksi SSH dari launcher.
 - Untuk lab sederhana, kunci SSH statis di-bake ke image agar semua container berbagi kunci yang sama; ini mempermudah autentikasi, tetapi jangan dilakukan pada lingkungan produksi.
 - `mpiexec -hosts node1,node2,node3 -np 3` menjalankan satu proses pada tiap host yang tercantum. Anda dapat menyesuaikan jumlah proses per host dengan format `node:slots`.
+- Argumen CLI kedua sekarang dipakai untuk memvalidasi jumlah pemroses yang diminta pengguna, sehingga program tidak hanya bergantung pada `-np` di `mpiexec`.
+- Demo bertahap lebih meyakinkan jika ditunjukkan dalam dua tahap: 3 node sebagai baseline, lalu 5 node untuk memperlihatkan skalabilitas konfigurasi compose.
 
 Masalah yang mungkin ditemui & solusi:
 - Error koneksi SSH: Pastikan `sshd` berjalan dan `authorized_keys` berisi public key yang cocok.

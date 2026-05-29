@@ -16,12 +16,14 @@ Langkah cepat:
 3. Tampilkan output hasil MPI (launcher menjalankan mpiexec otomatis):
 
 ```bash
-docker logs -f launcher
+docker logs -f launcher3
+docker logs -f launcher5
 ```
 
 Catatan:
-- `launcher` akan menjalankan perintah: `mpiexec -hosts node1,node2,node3 -np 3 /home/mpiuser/p11 1000000`.
-- Jika ingin menambah node, tambahkan service `node4` di `docker-compose.yml` dan ubah argumen `-hosts`/`-np` sesuai.
+- `launcher3` menjalankan demo awal 3 node: `mpiexec -hosts node1,node2,node3 -np 3 /home/mpiuser/p12 1000000 3`.
+- `launcher5` menjalankan demo bertahap 5 node: `mpiexec -hosts node1,node2,node3,node4,node5 -np 5 /home/mpiuser/p12 1000000 5`.
+- Argumen CLI program sekarang memakai format: `./p12 N jumlah_proses` dan jumlah proses harus sama dengan `-np`.
 
 Debug:
 - Jika mpiexec gagal karena SSH, periksa bahwa container `nodeX` menjalankan `sshd` dan authorized_keys tersedia.
