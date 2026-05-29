@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  node1:
+    build: .
+    container_name: node1
+    hostname: node1
+    networks:
+      - mpi_net
+    ports:
+      - "2221:22"
+
+  node2:
+    build: .
+    container_name: node2
+    hostname: node2
+    networks:
+      - mpi_net
+    ports:
+      - "2222:22"
+
+  node3:
+    build: .
+    container_name: node3
+    hostname: node3
+    networks:
+      - mpi_net
+    ports:
+      - "2223:22"
+
+  launcher:
+    build: .
+    container_name: launcher
+    hostname: launcher
+    networks:
+      - mpi_net
+    depends_on:
+      - node1
+      - node2
+      - node3
+    command: /bin/bash -c "sleep 5; mpiexec -hosts node1,node2,node3 -np 3 /home/mpiuser/p12 1000000; tail -f /dev/null"
+
+networks:
+  mpi_net:
+    driver: bridge
